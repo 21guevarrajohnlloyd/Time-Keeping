@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronosCall — Time Clock</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .session-elapsed {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      text-align: center;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .session-elapsed span {
+      color: var(--accent);
+    }
+
+    .clock-wrapper {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+      text-align: center;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    .empty-log {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-3);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .empty-log-icon {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 0.75rem;
+      opacity: 0.4;
+    }
+
+    .log-activity { color: var(--text-2); }
+    .log-time { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+    .log-duration { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-3); }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .quick-stat {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+    }
+
+    .quick-stat-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .quick-stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--text);
+      margin-top: 4px;
+      font-weight: 300;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">Chronos<span>Call</span></div>
+    <div class="nav-links">
+      <a href="timekeeping.html" class="active">Time Clock</a>
+      <a href="dialer.html">Cold Dialer</a>
+      <a href="calendar.html">Logs Calendar</a>
+      <a href="index.html" class="logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <header class="page-header">
+      <div>
+        <h2>Shift Management</h2>
+        <p id="current-date">Loading date...</p>
+      </div>
+      <div id="status-text" class="status-badge status-offline">Off the Clock</div>
+    </header>
+
+    <div class="grid-2col">
+
+      <!-- Live Session Card -->
+      <div class="card">
+        <div class="card-label">Live Session</div>
+
+        <div class="clock-wrapper">
+          <div class="session-elapsed" id="elapsed-label">Session Timer</div>
+          <div class="digital-clock" id="clock">00:00:00</div>
+        </div>
+
+        <div class="time-actions">
+          <button class="btn btn-success" id="btn-clockin">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Clock In
+          </button>
+          <button class="btn btn-danger" id="btn-clockout" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+            Clock Out
+          </button>
+        </div>
+
+        <div class="quick-stats">
+          <div class="quick-stat">
+            <div class="quick-stat-label">Clock-in Time</div>
+            <div class="quick-stat-value" id="clockin-time">—</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-label">Sessions Today</div>
+            <div class="quick-stat-value" id="sessions-count">0</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Activity Log Card -->
+      <div class="card">
+        <div class="section-header">
+          <div class="card-label">Today's Activity Log</div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Time</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody id="activity-log">
+            <tr>
+              <td colspan="3">
+                <div class="empty-log">
+                  <span class="empty-log-icon">◎</span>
+                  No entries recorded today.
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let clockedIn = false;
+    let clockInTimestamp = null;
+    let sessions = 0;
+    let sessionInterval = null;
+
+    // Live wall-clock
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('clock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+      document.getElementById('current-date').innerText = now.toLocaleDateString(undefined, {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }, 1000);
+
+    const clockInBtn  = document.getElementById('btn-clockin');
+    const clockOutBtn = document.getElementById('btn-clockout');
+    const statusText  = document.getElementById('status-text');
+    const activityLog = document.getElementById('activity-log');
+
+    clockInBtn.addEventListener('click', () => {
+      clockedIn = true;
+      clockInTimestamp = new Date();
+      sessions++;
+      document.getElementById('clockin-time').innerText = clockInTimestamp.toLocaleTimeString('en-US', { hour12: true });
+      document.getElementById('sessions-count').innerText = sessions;
+
+      clockInBtn.disabled = true;
+      clockOutBtn.disabled = false;
+      statusText.innerText = 'Active / On Clock';
+      statusText.className = 'status-badge status-online';
+
+      // Add clock-in row
+      appendLog('Clock In', clockInTimestamp.toLocaleTimeString('en-US', { hour12: true }), '—');
+    });
+
+    clockOutBtn.addEventListener('click', () => {
+      const now = new Date();
+      const ms = now - clockInTimestamp;
+      const hh = String(Math.floor(ms / 3600000)).padStart(2, '0');
+      const mm = String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0');
+      const ss = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+      const duration = `${hh}:${mm}:${ss}`;
+
+      clockedIn = false;
+      clockInBtn.disabled = false;
+      clockOutBtn.disabled = true;
+      statusText.innerText = 'Off the Clock';
+      statusText.className = 'status-badge status-offline';
+
+      appendLog('Clock Out', now.toLocaleTimeString('en-US', { hour12: true }), duration);
+    });
+
+    function appendLog(activity, time, duration) {
+      // Remove empty state row if present
+      const empty = activityLog.querySelector('[colspan]');
+      if (empty) empty.parentElement.remove();
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="log-activity">${activity}</td>
+        <td class="log-time">${time}</td>
+        <td class="log-duration">${duration}</td>
+      `;
+      activityLog.prepend(tr);
+    }
+  </script>
+
+</body>
+</html>

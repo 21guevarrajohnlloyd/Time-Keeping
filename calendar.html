@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronosCall — Logs Calendar</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .summary-icon {
+      font-size: 1.1rem;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .summary-icon.blue  { background: var(--accent-dim); }
+    .summary-icon.green { background: var(--success-dim); }
+    .summary-icon.amber { background: var(--warning-dim); }
+
+    .summary-info-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .summary-info-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 300;
+      margin-top: 3px;
+    }
+
+    .summary-info-value.blue  { color: var(--accent); }
+    .summary-info-value.green { color: var(--success); }
+    .summary-info-value.amber { color: var(--warning); }
+
+    /* Expand calendar days to fill month rows */
+    .calendar-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .calendar-section .calendar-grid {
+      gap: 6px;
+    }
+
+    .calendar-day {
+      min-height: 100px;
+    }
+
+    .today-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: auto;
+    }
+
+    @media (max-width: 640px) {
+      .summary-row { grid-template-columns: 1fr; }
+      .calendar-day { min-height: 70px; }
+      .day-data { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">Chronos<span>Call</span></div>
+    <div class="nav-links">
+      <a href="timekeeping.html">Time Clock</a>
+      <a href="dialer.html">Cold Dialer</a>
+      <a href="calendar.html" class="active">Logs Calendar</a>
+      <a href="index.html" class="logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <header class="page-header">
+      <div>
+        <h2>Activity Intelligence Calendar</h2>
+        <p>Shift logs and call metrics by day</p>
+      </div>
+      <div class="calendar-controls">
+        <button class="btn btn-secondary">&#8249; Prev</button>
+        <span style="font-family: var(--font-mono); font-size: 13px; color: var(--text-2); letter-spacing: 0.08em; text-transform: uppercase; min-width: 80px; text-align: center;">May 2026</span>
+        <button class="btn btn-secondary">Next &#8250;</button>
+      </div>
+    </header>
+
+    <!-- Summary Strip -->
+    <div class="summary-row">
+      <div class="summary-card">
+        <div class="summary-icon blue">⏱</div>
+        <div>
+          <div class="summary-info-label">Total Hours (MTD)</div>
+          <div class="summary-info-value blue">38h 32m</div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon amber">📞</div>
+        <div>
+          <div class="summary-info-label">Total Calls (MTD)</div>
+          <div class="summary-info-value amber">617</div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon green">✓</div>
+        <div>
+          <div class="summary-info-label">Days Logged</div>
+          <div class="summary-info-value green">6 / 20</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="calendar-section">
+      <div class="calendar-grid">
+
+        <!-- Headers -->
+        <div class="calendar-day header">Sun</div>
+        <div class="calendar-day header">Mon</div>
+        <div class="calendar-day header">Tue</div>
+        <div class="calendar-day header">Wed</div>
+        <div class="calendar-day header">Thu</div>
+        <div class="calendar-day header">Fri</div>
+        <div class="calendar-day header">Sat</div>
+
+        <!-- Week 1: May 1–3 (1=Thu, offset from Thu) -->
+        <div class="calendar-day empty"></div>
+        <div class="calendar-day empty"></div>
+        <div class="calendar-day empty"></div>
+        <div class="calendar-day empty"></div>
+        <div class="calendar-day">
+          <span class="day-number">1</span>
+          <div class="day-data metric-time">8h 12m</div>
+          <div class="day-data metric-calls">142 calls</div>
+        </div>
+        <div class="calendar-day">
+          <span class="day-number">2</span>
+          <div class="day-data metric-time">7h 45m</div>
+          <div class="day-data metric-calls">98 calls</div>
+        </div>
+        <div class="calendar-day weekend">
+          <span class="day-number">3</span>
+        </div>
+
+        <!-- Week 2 -->
+        <div class="calendar-day weekend"><span class="day-number">4</span></div>
+        <div class="calendar-day">
+          <span class="day-number">5</span>
+          <div class="day-data metric-time">8h 00m</div>
+          <div class="day-data metric-calls">150 calls</div>
+        </div>
+        <div class="calendar-day">
+          <span class="day-number">6</span>
+          <div class="day-data metric-time">8h 05m</div>
+          <div class="day-data metric-calls">110 calls</div>
+        </div>
+        <div class="calendar-day">
+          <span class="day-number">7</span>
+          <div class="day-data metric-time">6h 30m</div>
+          <div class="day-data metric-calls">75 calls</div>
+        </div>
+        <div class="calendar-day">
+          <span class="day-number">8</span>
+          <div class="day-data metric-time">8h 00m</div>
+          <div class="day-data metric-calls">101 calls</div>
+        </div>
+        <div class="calendar-day">
+          <span class="day-number">9</span>
+          <div class="day-data metric-time">7h 22m</div>
+          <div class="day-data metric-calls">88 calls</div>
+        </div>
+        <div class="calendar-day weekend"><span class="day-number">10</span></div>
+
+        <!-- Week 3 -->
+        <div class="calendar-day weekend"><span class="day-number">11</span></div>
+        <div class="calendar-day"><span class="day-number">12</span></div>
+        <div class="calendar-day"><span class="day-number">13</span></div>
+        <div class="calendar-day"><span class="day-number">14</span></div>
+        <div class="calendar-day"><span class="day-number">15</span></div>
+        <div class="calendar-day"><span class="day-number">16</span></div>
+        <div class="calendar-day weekend"><span class="day-number">17</span></div>
+
+        <!-- Week 4 -->
+        <div class="calendar-day weekend"><span class="day-number">18</span></div>
+        <div class="calendar-day"><span class="day-number">19</span></div>
+        <div class="calendar-day active-day">
+          <span class="day-number">20</span>
+          <div class="day-data metric-time">Tracking…</div>
+          <div class="day-data metric-calls">42 calls</div>
+          <span class="today-label">Today</span>
+        </div>
+        <div class="calendar-day"><span class="day-number">21</span></div>
+        <div class="calendar-day"><span class="day-number">22</span></div>
+        <div class="calendar-day"><span class="day-number">23</span></div>
+        <div class="calendar-day weekend"><span class="day-number">24</span></div>
+
+        <!-- Week 5 -->
+        <div class="calendar-day weekend"><span class="day-number">25</span></div>
+        <div class="calendar-day"><span class="day-number">26</span></div>
+        <div class="calendar-day"><span class="day-number">27</span></div>
+        <div class="calendar-day"><span class="day-number">28</span></div>
+        <div class="calendar-day"><span class="day-number">29</span></div>
+        <div class="calendar-day"><span class="day-number">30</span></div>
+        <div class="calendar-day weekend"><span class="day-number">31</span></div>
+
+      </div>
+    </div>
+
+  </main>
+
+</body>
+</html>

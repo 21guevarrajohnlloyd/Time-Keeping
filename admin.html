@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronosCall — Admin Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .metric-box {
+      padding: 1.4rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-box::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--border-soft);
+    }
+
+    .metric-box.accent-bottom::after { background: linear-gradient(90deg, var(--accent), transparent); }
+    .metric-box.success-bottom::after { background: linear-gradient(90deg, var(--success), transparent); }
+    .metric-box.warning-bottom::after { background: linear-gradient(90deg, var(--warning), transparent); }
+
+    .metric-box h4 {
+      margin-bottom: 0.6rem;
+    }
+
+    .metric-trend {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-3);
+      margin-top: 6px;
+    }
+
+    .metric-trend.up   { color: var(--success); }
+    .metric-trend.down { color: var(--danger); }
+
+    .agent-name {
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .agent-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+
+    .discrepancy-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--danger);
+      background: var(--danger-dim);
+      border: 1px solid rgba(255, 77, 106, 0.15);
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .table-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .table-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .data-table td, .data-table th {
+      padding: 13px 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-row input {
+      max-width: 220px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      Chronos<span>Call</span>
+      <span class="nav-tag">ADMIN</span>
+    </div>
+    <div class="nav-links">
+      <a href="admin.html" class="active">Overview</a>
+      <a href="calendar.html">Global Logs</a>
+      <a href="index.html" class="logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <header class="page-header">
+      <div>
+        <h2>Administrative Control Unit</h2>
+        <p>System overview &amp; timekeeping management</p>
+      </div>
+      <button class="btn btn-primary" style="width:auto;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Register New Agent
+      </button>
+    </header>
+
+    <!-- KPI Row -->
+    <div class="grid-4col mb-4">
+
+      <div class="card metric-box accent-bottom">
+        <h4>Active Agents</h4>
+        <p class="metric-val accent">14<span style="font-size:1rem; color: var(--text-3);">/18</span></p>
+        <div class="metric-trend up">↑ 2 from yesterday</div>
+      </div>
+
+      <div class="card metric-box">
+        <h4>Total Hours (Week)</h4>
+        <p class="metric-val" style="font-size: 1.6rem;">542<span style="font-size:1rem; color: var(--text-3);">.5h</span></p>
+        <div class="metric-trend">Running average: 30.1h/agent</div>
+      </div>
+
+      <div class="card metric-box warning-bottom">
+        <h4>Total Calls Today</h4>
+        <p class="metric-val" style="font-size: 1.6rem; color: var(--warning);">1,824</p>
+        <div class="metric-trend up">↑ 12% vs. prior day</div>
+      </div>
+
+      <div class="card metric-box success-bottom">
+        <h4>Conversion Rate</h4>
+        <p class="metric-val success">4.2<span style="font-size:1rem;">%</span></p>
+        <div class="metric-trend up">↑ 0.3pp this week</div>
+      </div>
+
+    </div>
+
+    <!-- Agent Table -->
+    <div class="card table-card">
+
+      <div class="table-card-header">
+        <div class="card-label" style="margin:0;">Agent Override &amp; Timekeeping Approvals</div>
+        <div class="filter-row" style="margin:0;">
+          <input type="text" placeholder="Search agent..." style="padding: 7px 12px; font-size: 13px; max-width: 180px;">
+          <select style="padding: 7px 12px; font-size: 13px; width: auto;">
+            <option>All Statuses</option>
+            <option>Verified</option>
+            <option>Pending</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Agent</th>
+            <th>Date</th>
+            <th>Logged Hours</th>
+            <th>Call Metrics</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr>
+            <td>
+              <div class="agent-name">
+                <div class="agent-avatar">SC</div>
+                Sarah Connor
+              </div>
+            </td>
+            <td class="text-mono" style="color: var(--text-2); font-size: 12.5px;">May 20, 2026</td>
+            <td class="text-mono" style="color: var(--text);">08:15:22</td>
+            <td style="color: var(--text-2); font-size: 13px;">182 Calls &nbsp;/&nbsp; 12 Leads</td>
+            <td><span class="status-badge status-online">Auto-Verified</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-secondary" style="padding: 5px 12px; font-size: 12px;">Edit</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <div class="agent-name">
+                <div class="agent-avatar">JD</div>
+                John Doe
+              </div>
+            </td>
+            <td class="text-mono" style="color: var(--text-2); font-size: 12.5px;">May 19, 2026</td>
+            <td>
+              <span class="text-mono">04:30:00</span>
+              <span class="discrepancy-tag">Missed Clockout</span>
+            </td>
+            <td style="color: var(--text-2); font-size: 13px;">45 Calls &nbsp;/&nbsp; 1 Lead</td>
+            <td><span class="status-badge status-offline">Pending Review</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-success" style="padding: 5px 12px; font-size: 12px;">Resolve</button>
+                <button class="btn btn-secondary" style="padding: 5px 12px; font-size: 12px;">Edit</button>
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </main>
+
+</body>
+</html>
